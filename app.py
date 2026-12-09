@@ -8,7 +8,7 @@ app = Flask(__name__)
 
 # 1. PASTE YOUR LONG-LIVED CHANNEL ACCESS TOKEN HERE
 import os
-CHANNEL_ACCESS_TOKEN = os.environ.get("T1MP0bY1mbJns8sczKY6rHfSYGpLdoNpVLPTJdxYEwfaDzzbToqXp6dtn+BnizxvIj8I/1CuWva043u63hAJGYFYipXbZIuJue5kKw/g1Co/88smcm1SGBT43jLg0D5bBbaBfuw0LS/ZknwXkoX9TAdB04t89/1O/w1cDnyilFU=", "")
+CHANNEL_ACCESS_TOKEN = os.environ.get("CHANNEL_ACCESS_TOKEN", "")
 
 # 2. PASTE YOUR GITHUB WEBSITE LINKS HERE
 GITHUB_FORECAST_URL = "https://46045-lab.github.io/forecast/"
