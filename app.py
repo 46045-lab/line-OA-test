@@ -273,15 +273,94 @@ def build_clean_aqi_card(env, profile, override_aqi=None, override_pm=None, aler
     }
 
 
-def build_settings_menu_card(profile):
-    """Rich Message menu triggered by the 2nd Rich Menu button."""
-    level_names = {
-        "yellow": "เหลืองขึ้นไป (AQI 51+)",
-        "orange": "ส้มขึ้นไป (AQI 101+)",
-        "red": "แดงเท่านั้น (AQI 201+)",
-        "off": "ปิดการแจ้งเตือน"
+def make_pill_tile(icon_text, icon_bg, icon_color, title_th, subtitle_en, action_obj):
+    """Builds a rounded white pill tile with a left icon badge and bilingual two-line text."""
+    return {
+        "type": "box",
+        "layout": "horizontal",
+        "backgroundColor": "#FFFFFF",
+        "cornerRadius": "14px",
+        "borderWidth": "1px",
+        "borderColor": "#E2E8F0",
+        "paddingAll": "10px",
+        "spacing": "sm",
+        "alignItems": "center",
+        "flex": 1,
+        "action": action_obj,
+        "contents": [
+            {
+                "type": "box",
+                "layout": "vertical",
+                "width": "34px",
+                "height": "34px",
+                "cornerRadius": "10px",
+                "backgroundColor": icon_bg,
+                "justifyContent": "center",
+                "alignItems": "center",
+                "flex": 0,
+                "contents": [
+                    {
+                        "type": "text",
+                        "text": icon_text,
+                        "size": "sm",
+                        "weight": "bold",
+                        "color": icon_color,
+                        "align": "center"
+                    }
+                ]
+            },
+            {
+                "type": "box",
+                "layout": "vertical",
+                "flex": 1,
+                "spacing": "none",
+                "contents": [
+                    {
+                        "type": "text",
+                        "text": title_th,
+                        "size": "xs",
+                        "weight": "bold",
+                        "color": "#0F172A",
+                        "wrap": True
+                    },
+                    {
+                        "type": "text",
+                        "text": subtitle_en,
+                        "size": "xxs",
+                        "color": "#64748B",
+                        "wrap": True
+                    }
+                ]
+            }
+        ]
     }
-    current_notify = level_names.get(profile.get("notify_level", "orange"), "ส้มขึ้นไป (AQI 101+)")
+
+
+def build_settings_menu_card(profile):
+    """Pill-grid Rich Message menu triggered by the 2nd Rich Menu button."""
+    level_short = {
+        "yellow": "เหลือง 51+",
+        "orange": "ส้ม 101+",
+        "red": "แดง 201+",
+        "off": "ปิดเตือน"
+    }
+    active_alert = level_short.get(profile.get("notify_level", "orange"), "ส้ม 101+")
+
+    health_tile = make_pill_tile(
+        "+", "#E0F2FE", "#0284C7",
+        "ข้อมูลสุขภาพ", "Health & Job",
+        {"type": "message", "label": "แก้ไขข้อมูลสุขภาพ", "text": "เริ่มตั้งค่าสุขภาพ"}
+    )
+    gps_tile = make_pill_tile(
+        "◎", "#DCFCE7", "#16A34A",
+        "ตำแหน่ง GPS", "Location Pin",
+        {"type": "message", "label": "อัปเดตตำแหน่ง GPS", "text": "เริ่มอัปเดตพิกัด"}
+    )
+    notify_tile = make_pill_tile(
+        "!", "#FEF3C7", "#D97706",
+        "ระดับแจ้งเตือน", f"Alert: {active_alert}",
+        {"type": "message", "label": "ตั้งค่าการแจ้งเตือน", "text": "เมนูตั้งค่าแจ้งเตือน"}
+    )
 
     return {
         "type": "flex",
@@ -289,49 +368,58 @@ def build_settings_menu_card(profile):
         "contents": {
             "type": "bubble",
             "size": "mega",
-            "header": {
-                "type": "box",
-                "layout": "vertical",
-                "backgroundColor": "#1F2937",
-                "paddingAll": "14px",
-                "contents": [
-                    {"type": "text", "text": "ตั้งค่าและข้อมูลส่วนตัว", "color": "#FFFFFF", "size": "md", "weight": "bold"}
-                ]
-            },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "spacing": "sm",
-                "contents": [
-                    {"type": "text", "text": f"สุขภาพ: {profile['age']} / {profile['condition']}", "size": "xs", "color": "#374151", "wrap": True},
-                    {"type": "text", "text": f"กิจกรรม: {profile['job']}", "size": "xs", "color": "#374151", "wrap": True},
-                    {"type": "text", "text": f"พิกัด: {profile['area_name']}", "size": "xs", "color": "#374151", "wrap": True},
-                    {"type": "text", "text": f"เตือนเมื่อ: {current_notify}", "size": "xs", "weight": "bold", "color": "#1E40AF", "wrap": True}
-                ]
-            },
-            "footer": {
-                "type": "box",
-                "layout": "vertical",
-                "spacing": "sm",
+                "backgroundColor": "#F1F5F9",
+                "paddingAll": "16px",
+                "spacing": "md",
                 "contents": [
                     {
-                        "type": "button",
-                        "style": "primary",
-                        "color": "#2563EB",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "แก้ไขข้อมูลสุขภาพ", "text": "เริ่มตั้งค่าสุขภาพ"}
+                        "type": "box",
+                        "layout": "vertical",
+                        "alignItems": "center",
+                        "spacing": "xs",
+                        "contents": [
+                            {"type": "text", "text": "ตั้งค่าและข้อมูลส่วนตัว", "size": "md", "weight": "bold", "color": "#0F172A"},
+                            {"type": "text", "text": "Profile & Alert Settings", "size": "xs", "color": "#64748B"}
+                        ]
                     },
                     {
-                        "type": "button",
-                        "style": "secondary",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "อัปเดตตำแหน่ง GPS", "text": "เริ่มอัปเดตพิกัด"}
+                        "type": "box",
+                        "layout": "vertical",
+                        "backgroundColor": "#E2E8F0",
+                        "cornerRadius": "8px",
+                        "paddingAll": "8px",
+                        "contents": [
+                            {
+                                "type": "text",
+                                "text": f"{profile['age']} • {profile['condition']} • {profile['area_name']}",
+                                "size": "xxs",
+                                "color": "#334155",
+                                "align": "center",
+                                "wrap": True
+                            }
+                        ]
                     },
                     {
-                        "type": "button",
-                        "style": "secondary",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "ตั้งค่าการแจ้งเตือน", "text": "เมนูตั้งค่าแจ้งเตือน"}
+                        "type": "box",
+                        "layout": "horizontal",
+                        "spacing": "sm",
+                        "contents": [health_tile, gps_tile]
+                    },
+                    {
+                        "type": "box",
+                        "layout": "horizontal",
+                        "justifyContent": "center",
+                        "contents": [
+                            {
+                                "type": "box",
+                                "layout": "vertical",
+                                "width": "68%",
+                                "contents": [notify_tile]
+                            }
+                        ]
                     }
                 ]
             }
@@ -340,67 +428,62 @@ def build_settings_menu_card(profile):
 
 
 def build_notify_level_card(profile):
-    """Rich Message menu to pick Yellow+, Orange+, Red+, or Off."""
+    """Pill-grid Rich Message menu to pick Yellow+, Orange+, Red+, or Off."""
+    t_yellow = make_pill_tile(
+        "51", "#FEF9C3", "#CA8A04",
+        "เหลืองขึ้นไป", "Moderate (51+)",
+        {"type": "message", "label": "เหลืองขึ้นไป (51+)", "text": "ตั้งเตือน: เหลือง"}
+    )
+    t_orange = make_pill_tile(
+        "101", "#FFEDD5", "#EA580C",
+        "ส้มขึ้นไป", "Unhealthy (101+)",
+        {"type": "message", "label": "ส้มขึ้นไป (101+)", "text": "ตั้งเตือน: ส้ม"}
+    )
+    t_red = make_pill_tile(
+        "201", "#FEE2E2", "#DC2626",
+        "แดงเท่านั้น", "Severe (201+)",
+        {"type": "message", "label": "แดงเท่านั้น (201+)", "text": "ตั้งเตือน: แดง"}
+    )
+    t_off = make_pill_tile(
+        "×", "#E2E8F0", "#475569",
+        "ปิดแจ้งเตือน", "Silent Mode",
+        {"type": "message", "label": "ปิดการแจ้งเตือน", "text": "ตั้งเตือน: ปิด"}
+    )
+
     return {
         "type": "flex",
         "altText": "เลือกระดับความรุนแรงที่จะให้แจ้งเตือนอัตโนมัติ",
         "contents": {
             "type": "bubble",
             "size": "mega",
-            "header": {
-                "type": "box",
-                "layout": "vertical",
-                "backgroundColor": "#1F2937",
-                "paddingAll": "14px",
-                "contents": [
-                    {"type": "text", "text": "ตั้งค่าระดับการแจ้งเตือนรายชั่วโมง", "color": "#FFFFFF", "size": "sm", "weight": "bold"}
-                ]
-            },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "spacing": "xs",
+                "backgroundColor": "#F1F5F9",
+                "paddingAll": "16px",
+                "spacing": "md",
                 "contents": [
                     {
-                        "type": "text",
-                        "text": "ระบบจะตรวจสอบพยากรณ์ล่วงหน้าทุกชั่วโมง และส่งข้อความเตือนเฉพาะชั่วโมงที่ค่า AQI เกินระดับที่คุณเลือก (หากอากาศปกติจะไม่ส่งรบกวน)",
-                        "size": "xs",
-                        "color": "#374151",
-                        "wrap": True
-                    }
-                ]
-            },
-            "footer": {
-                "type": "box",
-                "layout": "vertical",
-                "spacing": "sm",
-                "contents": [
-                    {
-                        "type": "button",
-                        "style": "primary",
-                        "color": "#D9A404",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "เหลืองขึ้นไป (51+)", "text": "ตั้งเตือน: เหลือง"}
+                        "type": "box",
+                        "layout": "vertical",
+                        "alignItems": "center",
+                        "spacing": "xs",
+                        "contents": [
+                            {"type": "text", "text": "ระดับการแจ้งเตือนอัตโนมัติ", "size": "md", "weight": "bold", "color": "#0F172A"},
+                            {"type": "text", "text": "Hourly AQI Alert Threshold", "size": "xs", "color": "#64748B"}
+                        ]
                     },
                     {
-                        "type": "button",
-                        "style": "primary",
-                        "color": "#E65100",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "ส้มขึ้นไป (101+)", "text": "ตั้งเตือน: ส้ม"}
+                        "type": "box",
+                        "layout": "horizontal",
+                        "spacing": "sm",
+                        "contents": [t_yellow, t_orange]
                     },
                     {
-                        "type": "button",
-                        "style": "primary",
-                        "color": "#B71C1C",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "แดงเท่านั้น (201+)", "text": "ตั้งเตือน: แดง"}
-                    },
-                    {
-                        "type": "button",
-                        "style": "secondary",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "ปิดการแจ้งเตือน", "text": "ตั้งเตือน: ปิด"}
+                        "type": "box",
+                        "layout": "horizontal",
+                        "spacing": "sm",
+                        "contents": [t_red, t_off]
                     }
                 ]
             }
@@ -409,64 +492,67 @@ def build_notify_level_card(profile):
 
 
 def build_more_info_menu_card():
-    """Rich Message menu triggered by the 3rd Rich Menu button."""
+    """Pill-grid Rich Message menu triggered by the 3rd Rich Menu button."""
+    t_forecast = make_pill_tile(
+        "↗", "#DBEAFE", "#2563EB",
+        "กราฟพยากรณ์", "Web Forecast",
+        {"type": "uri", "label": "ดูพยากรณ์ฝุ่นบนเว็บ", "uri": GITHUB_FORECAST_URL}
+    )
+    t_health = make_pill_tile(
+        "♥", "#FCE7F3", "#DB2777",
+        "การดูแลสุขภาพ", "Health Care",
+        {"type": "message", "label": "การดูแลสุขภาพ", "text": "อ่านหัวข้อ: การดูแลสุขภาพ"}
+    )
+    t_protect = make_pill_tile(
+        "◈", "#CCFBF1", "#0D9488",
+        "วิธีป้องกันฝุ่น", "Self Protection",
+        {"type": "message", "label": "วิธีป้องกันฝุ่น", "text": "อ่านหัวข้อ: วิธีป้องกันฝุ่น"}
+    )
+    t_info = make_pill_tile(
+        "i", "#EDE9FE", "#7C3AED",
+        "ความรู้ PM2.5", "PM2.5 Guide",
+        {"type": "uri", "label": "ความรู้เรื่อง PM2.5", "uri": GITHUB_INFO_URL}
+    )
+
     return {
         "type": "flex",
         "altText": "ข้อมูลเพิ่มเติมและแหล่งความรู้ PM2.5",
         "contents": {
             "type": "bubble",
             "size": "mega",
-            "header": {
-                "type": "box",
-                "layout": "vertical",
-                "backgroundColor": "#1F2937",
-                "paddingAll": "14px",
-                "contents": [
-                    {"type": "text", "text": "ข้อมูลเพิ่มเติมเกี่ยวกับ PM2.5", "color": "#FFFFFF", "size": "md", "weight": "bold"}
-                ]
-            },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "contents": [
-                    {"type": "text", "text": "เลือกหัวข้อที่ต้องการดูข้อมูลหรือเปิดดูกราฟพยากรณ์บนเว็บไซต์", "size": "xs", "color": "#4B5563", "wrap": True}
-                ]
-            },
-            "footer": {
-                "type": "box",
-                "layout": "vertical",
-                "spacing": "sm",
+                "backgroundColor": "#F1F5F9",
+                "paddingAll": "16px",
+                "spacing": "md",
                 "contents": [
                     {
-                        "type": "button",
-                        "style": "primary",
-                        "color": "#2563EB",
-                        "height": "sm",
-                        "action": {"type": "uri", "label": "ดูพยากรณ์ฝุ่นบนเว็บ", "uri": GITHUB_FORECAST_URL}
+                        "type": "box",
+                        "layout": "vertical",
+                        "alignItems": "center",
+                        "spacing": "xs",
+                        "contents": [
+                            {"type": "text", "text": "ข้อมูลเพิ่มเติม", "size": "md", "weight": "bold", "color": "#0F172A"},
+                            {"type": "text", "text": "PM2.5 Knowledge & Forecast", "size": "xs", "color": "#64748B"}
+                        ]
                     },
                     {
-                        "type": "button",
-                        "style": "secondary",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "การดูแลสุขภาพ", "text": "อ่านหัวข้อ: การดูแลสุขภาพ"}
+                        "type": "box",
+                        "layout": "horizontal",
+                        "spacing": "sm",
+                        "contents": [t_forecast, t_health]
                     },
                     {
-                        "type": "button",
-                        "style": "secondary",
-                        "height": "sm",
-                        "action": {"type": "message", "label": "วิธีป้องกันฝุ่น", "text": "อ่านหัวข้อ: วิธีป้องกันฝุ่น"}
-                    },
-                    {
-                        "type": "button",
-                        "style": "secondary",
-                        "height": "sm",
-                        "action": {"type": "uri", "label": "ความรู้เรื่อง PM2.5", "uri": GITHUB_INFO_URL}
+                        "type": "box",
+                        "layout": "horizontal",
+                        "spacing": "sm",
+                        "contents": [t_protect, t_info]
                     }
                 ]
             }
         }
     }
-
 
 def build_guide_card(title, bullets):
     """Short 3-bullet educational card for Healthcare and General Self-Care."""
